@@ -57,23 +57,29 @@ echo "== 4. fmp4 / m4s -> mp4 =="
 FF -hide_banner -v error -y -i "$FIX/fmp4/stream.mp4" -c copy "$WORK/fmp4.mp4" || fail "fmp4 remux"
 ok "fmp4 remux"
 
-echo "== 5. EAC3 audio track copy =="
+echo "== 5. VP9 fMP4 video + AAC audio -> mp4 remux (vpcC codec param copy) =="
+FF -hide_banner -v error -y -i "$FIX/fmp4/video.vp9.mp4" -i "$FIX/audio.aac.m4a" -c copy "$WORK/vp9-merged.mp4" \
+  || fail "VP9 fMP4 + AAC merge"
+FP -v error "$WORK/vp9-merged.mp4" >/dev/null || fail "probe vp9-merged.mp4 (likely empty vpcC — enable-decoder=vp9 missing?)"
+ok "VP9 fMP4 + AAC merge"
+
+echo "== 6. EAC3 audio track copy =="
 FF -hide_banner -v error -y -i "$FIX/audio.eac3.mkv" -c copy "$WORK/eac3.mkv" \
   || fail "eac3 copy (check eac3 demuxer/parser + matroska)"
 ok "eac3 copy"
 
-echo "== 6. webp thumbnail -> mp4 mjpeg cover (yt-dlp --embed-thumbnail path) =="
+echo "== 7. webp thumbnail -> mp4 mjpeg cover (yt-dlp --embed-thumbnail path) =="
 FF -hide_banner -v error -y -i "$WORK/merged.mp4" -i "$FIX/thumb.webp" \
   -map 0 -map 1 -c copy -c:v:1 mjpeg -disposition:v:1 attached_pic "$WORK/cover.mp4" \
   || fail "webp->mp4 thumbnail (check webp/vp8 decoder + mjpeg encoder)"
 ok "webp thumbnail embed"
 
-echo "== 7. embed metadata + chapters (ffmetadata, -c copy) =="
+echo "== 8. embed metadata + chapters (ffmetadata, -c copy) =="
 FF -hide_banner -v error -y -i "$WORK/merged.mp4" -i "$FIX/meta.ffmeta" -map_metadata 1 -c copy "$WORK/meta.mp4" \
   || fail "ffmetadata embed"
 ok "metadata/chapters"
 
-echo "== 8. ffprobe duration (FFmpegStep._probeDuration) =="
+echo "== 9. ffprobe duration (FFmpegStep._probeDuration) =="
 DUR="$(FP -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$WORK/merged.mp4")"
 [ -n "$DUR" ] || fail "ffprobe duration empty"
 ok "ffprobe duration = $DUR"

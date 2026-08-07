@@ -102,7 +102,7 @@ MUXER_FLAGS=(
   --enable-muxer=data
 )
 
-# --- decoders: ONLY for thumbnail conversion (stream copy needs none) ---
+# --- decoders: thumbnail conversion + codec parameter handling for -c copy ---
 # png/zlib is deliberately excluded to keep the build dependency-free; the app
 # passes yt-dlp `--convert-thumbnails jpg`, so source thumbnails (webp/jpg) decode
 # here and re-encode as mjpeg. webp lossy = VP8 intra, so vp8 is required.
@@ -111,6 +111,10 @@ DECODER_FLAGS=(
   --enable-decoder=webp
   --enable-decoder=vp8
   --enable-decoder=mjpeg
+  # video decoder: VP9 fMP4 → progressive MP4 remux needs the decoder module
+  # to populate the vpcC box. Without it the mp4 muxer writes an empty vpcC
+  # and the output is unplayable (ffprobe: "Empty VP Codec Configuration box").
+  --enable-decoder=vp9
   # audio decoders: required so remux (-c copy) can read codec parameters
   # (sample rate, channels) from raw/ADTS audio in TS/HLS, where the container
   # carries no extradata. Without them, mp4/mkv muxing fails "sample rate not

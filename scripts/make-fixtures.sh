@@ -46,6 +46,11 @@ echo "== fmp4/stream.mp4 (fragmented) =="
 ffmpeg -hide_banner -v error -y -i base.mp4 -c copy \
   -movflags +frag_keyframe+empty_moov+default_base_moof fmp4/stream.mp4
 
+echo "== fmp4/video.vp9.mp4 (VP9 fragmented — exercises vpcC codec param copy) =="
+ffmpeg -hide_banner -v error -y -i base.mp4 -map 0:v \
+  -vf "scale=160:-2,format=yuv420p" -c:v libvpx-vp9 -b:v 200k \
+  -movflags +frag_keyframe+empty_moov+default_base_moof fmp4/video.vp9.mp4
+
 echo "== audio.eac3.mkv =="
 ffmpeg -hide_banner -v error -y -i base.mp4 -map 0:a -c:a eac3 -b:a 128k -vn audio.eac3.mkv
 
