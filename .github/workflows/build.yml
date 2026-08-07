@@ -16,7 +16,7 @@ name: build-minimal-ffmpeg
 
 on:
   push:
-    tags: ["n*-gd*"]
+    tags: ["[0-9]*"]
   workflow_dispatch:
     inputs:
       ffmpeg_ref:

@@ -29,12 +29,19 @@ esac
 ASSET="ffmpeg-${TARGET}.${EXT}"
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
 cp "$BIN_DIR/ffmpeg${SUFFIX}" "$BIN_DIR/ffprobe${SUFFIX}" "$STAGE/"
+if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+  echo "${GITHUB_REF_NAME}" > "$STAGE/VERSION"
+fi
 
 # strip is done in the platform build scripts; here we only archive.
+PACK_FILES=("ffmpeg${SUFFIX}" "ffprobe${SUFFIX}")
+if [ -f "$STAGE/VERSION" ]; then
+  PACK_FILES+=("VERSION")
+fi
 if [ "$EXT" = "zip" ]; then
-  ( cd "$STAGE" && zip -9 -q "$OUT_DIR/$ASSET" "ffmpeg${SUFFIX}" "ffprobe${SUFFIX}" )
+  ( cd "$STAGE" && zip -9 -q "$OUT_DIR/$ASSET" "${PACK_FILES[@]}" )
 else
-  tar -C "$STAGE" -czf "$OUT_DIR/$ASSET" "ffmpeg${SUFFIX}" "ffprobe${SUFFIX}"
+  tar -C "$STAGE" -czf "$OUT_DIR/$ASSET" "${PACK_FILES[@]}"
 fi
 
 # sha256 sidecar (the app verifies this after download). sha256sum on Linux,
