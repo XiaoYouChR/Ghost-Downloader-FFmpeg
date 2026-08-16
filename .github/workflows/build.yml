@@ -191,5 +191,6 @@ jobs:
           }
 
           for f in dist/*; do
-            [ -f "$f" ] && { upload_file "$f" || echo "WARN: failed $f"; }
+            [ -f "$f" ] && { upload_file "$f" || echo "WARN: failed $f"; } &
           done
+          wait
