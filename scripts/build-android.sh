@@ -28,7 +28,7 @@ cd "$SRC"
   --cc="$CC" --cross-prefix="$TOOLCHAIN/bin/llvm-" \
   --disable-shared --enable-static --enable-pic \
   --extra-cflags="-Os -fPIE" \
-  --extra-ldflags="-pie"
+  --extra-ldflags="-pie -Wl,-z,max-page-size=16384"
 
 make -j"$(nproc)"
 "$TOOLCHAIN/bin/llvm-strip" ffmpeg ffprobe 2>/dev/null || true
